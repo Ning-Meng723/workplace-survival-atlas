@@ -1062,6 +1062,18 @@
     document.body.setAttribute('data-stage', STAGE);
     document.body.setAttribute('data-screen', 'entry');
 
+    // 分享链接（?fresh=1）：从这个链接进来一律是全新的一轮，不带任何本机旧进度。
+    // 用 sessionStorage 打标记：同一标签页内刷新不重复清，答题中途刷新不会丢进度；
+    // 关掉标签页重新打开这个链接，又会从零开始。普通链接完全不受影响。
+    if (/[?&]fresh=1(?:&|$)/.test(window.location.search)) {
+      try {
+        if (!window.sessionStorage.getItem('atlas.fresh.done')) {
+          storageClear();
+          window.sessionStorage.setItem('atlas.fresh.done', '1');
+        }
+      } catch (e) { storageClear(); }
+    }
+
     // 入口页只读一次存档：有答案就把按钮改成「继续上次作答」，不加载题库、不算分
     var raw = storageGet();
     if (raw) {
