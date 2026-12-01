@@ -371,15 +371,14 @@
 
   function renderState() {
     if (state.phase !== 'answering') return;
-    // 进度按「已回答」计：跳过的题不算完成，避免「进度 20/20 却被拦下补答」的矛盾
-    var done = countAnswers(), sk = countSkipped(), total = state.questions.length;
+    // 进度按「已回答」计：20 题必须逐题作答
+    var done = countAnswers(), total = state.questions.length;
     $('quiz-progress-fill').style.width = (Math.round(done / total * 100)) + '%';
     $('quiz-progress').setAttribute('aria-valuenow', String(done));
-    $('quiz-progress-label').textContent = '已答 ' + done + ' / ' + total + (sk ? '（' + sk + ' 题跳过待补答）' : '');
+    $('quiz-progress-label').textContent = '已答 ' + done + ' / ' + total;
 
     var q = state.questions[state.index];
     var sel = state.answers[q.id] || '';
-    var isSkip = !!state.skipped[q.id];
     var opts = $('quiz-options').querySelectorAll('.opt');
     for (var i = 0; i < opts.length; i++) {
       var on = opts[i].getAttribute('data-option-id') === sel;
@@ -387,20 +386,9 @@
       opts[i].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
 
-    // 跳过按钮：已跳过时变成「已跳过」状态（再点一次不会重复记录）
-    var skipBtn = $('btn-skip');
-    if (skipBtn) {
-      skipBtn.textContent = isSkip ? '本题已跳过 · 点这里取消跳过' : '跳过本题，暂不回答';
-      skipBtn.className = isSkip ? 'skip-btn is-skipped' : 'skip-btn';
-      skipBtn.setAttribute('aria-pressed', isSkip ? 'true' : 'false');
-    }
-    var st = $('skip-state');
-    if (st) { if (isSkip) st.removeAttribute('hidden'); else st.setAttribute('hidden', ''); }
-
     var prevBtn = $('btn-prev');
     if (prevBtn) prevBtn.disabled = (state.index === 0);
-    if (isSkip) setQuizHint('本题已跳过（不计分，提交前需补答）· 选一个选项即可改答', false);
-    else if (sel) setQuizHint('已答 ' + done + ' / ' + total + ' · 可改选', false);
+    if (sel) setQuizHint('已答 ' + done + ' / ' + total + ' · 可改选', false);
     else setQuizHint(quizDefaultHint, false);
   }
 
@@ -1105,11 +1093,8 @@
     $('btn-make-card').addEventListener('click', makeCard);
     $('card-close').addEventListener('click', function () { closeCardModal(); });
 
-    // UX02：跳过本题（已跳过时再点是取消跳过）
-    $('btn-skip').addEventListener('click', function () {
-      if (tapGuard) return;             // 刚自动切题：这一下不算，避免连点误跳下一题
-      skipCurrent(true);
-    });
+    // 2026-12-01：「跳过本题」按钮已移除，事件绑定一并删除；20 题必须逐题作答。
+    // skipped 数据结构保留仅为兼容旧存档与防御逻辑，页面上已无任何入口可触发。
     $('btn-block-goto').addEventListener('click', gotoBlockTarget);
 
     // 事件委托：无论点到按钮本身还是里面的文字，都按 option_id 记录

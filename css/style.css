@@ -441,37 +441,7 @@ h1 .hl {
   color: var(--ink-3);
 }
 
-/* ---------- 答题页：跳过本题（UX02） ---------- */
-.skip-btn {
-  display: block;
-  width: 100%;
-  min-height: 46px;
-  margin: 14px 0 0;
-  padding: 0 14px;
-  border: 1px dashed rgba(31, 27, 46, .22);
-  border-radius: var(--r-md);
-  background: transparent;
-  font-family: inherit;
-  font-size: 13px;
-  color: var(--ink-2);
-  cursor: pointer;
-  transition: border-color .16s ease, color .16s ease, background .16s ease;
-}
-.skip-btn:hover { border-color: rgba(31, 27, 46, .34); color: var(--ink); }
-.skip-btn:active { transform: scale(.995); }
-.skip-btn.is-skipped {
-  border-style: solid;
-  border-color: rgba(31, 27, 46, .22);
-  background: rgba(31, 27, 46, .05);
-  color: var(--ink-2);
-  font-weight: 700;
-}
-.skip-state {
-  margin: 8px 0 0;
-  font-size: 11.5px;
-  line-height: 1.6;
-  color: var(--ink-3);
-}
+/* 2026-12-01：「跳过本题」按钮与状态提示已移除，对应样式段一并删除。 */
 
 /* 有效回答不足时的拦截面板（不自动替用户选答案，只给可点入口） */
 .quiz-block {

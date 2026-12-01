@@ -135,13 +135,9 @@
 
       <div class="quiz-options" id="quiz-options" role="group" aria-label="四个选项"></div>
 
-      <!-- UX02：允许主动跳过。跳过不产生分值，也不等同于 0 分 -->
-      <button type="button" class="skip-btn" id="btn-skip" data-skip="1"
-              aria-describedby="skip-state">跳过本题，暂不回答</button>
-      <p class="skip-state" id="skip-state" hidden>本题已跳过 · 不计分，随时可以回来改答</p>
+      <!-- 2026-12-01：按最新要求移除「跳过本题，暂不回答」按钮；20 题必须逐题作答。 -->
 
-      <!-- 提交前完整性拦截提示（带可点的补答入口，DOM/样式沿用 UX02，未改动）：
-           2026-11-30 起正式结果必须 20 题全答，跳过的题也列进「未答题号」；
+      <!-- 提交前完整性拦截提示（保留作为防御：正常流程下 20 题逐题作答，不会触发）：
            标题、题号清单、按钮文案全部由 js/app.js 的 paintMissing() 运行时填入，不写死题目。 -->
       <div class="quiz-block" id="quiz-block" hidden>
         <b class="quiz-block-title" id="quiz-block-title">还不能生成结果</b>
@@ -151,7 +147,7 @@
 
       <p class="quiz-tip" id="quiz-tip">
         选择后自动进入下一题 · 向右滑动可返回上一题
-        <span class="quiz-tip-sub">答不上来可以点「跳过本题」；答案只存在这台设备，刷新不会丢。</span>
+        <span class="quiz-tip-sub">20 题都要作答；答案只存在这台设备，刷新不会丢。</span>
       </p>
     </div>
 
