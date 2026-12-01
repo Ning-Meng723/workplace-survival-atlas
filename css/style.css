@@ -434,12 +434,6 @@ h1 .hl {
   line-height: 1.7;
   color: var(--ink-2);
 }
-.quiz-tip-sub {
-  display: block;
-  margin-top: 3px;
-  font-size: 11.5px;
-  color: var(--ink-3);
-}
 
 /* 有效回答不足时的拦截面板（不自动替用户选答案，只给可点入口） */
 .quiz-block {
