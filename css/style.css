@@ -441,8 +441,6 @@ h1 .hl {
   color: var(--ink-3);
 }
 
-/* 2026-12-01：「跳过本题」按钮与状态提示已移除，对应样式段一并删除。 */
-
 /* 有效回答不足时的拦截面板（不自动替用户选答案，只给可点入口） */
 .quiz-block {
   margin: 16px 0 0;
@@ -677,7 +675,7 @@ h1 .hl {
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
-/* 有跳过时才出现第 4 列「3/4 题」，全答时不改变原有三列布局（W07 版式不动） */
+/* 维度列表在带回答数时切换为四列（历史兼容样式），常规结果仍是三列 */
 .dim-list.has-count .dim-row {
   grid-template-columns: minmax(88px, auto) 1fr 42px 48px;
 }
@@ -689,18 +687,6 @@ h1 .hl {
   white-space: nowrap;
 }
 .dim-count.is-less { color: var(--brand); font-weight: 700; }
-.skip-note {
-  margin: 12px 0 0;
-  padding: 11px 13px;
-  border-radius: 12px;
-  border: 1px solid rgba(217, 115, 78, .28);
-  background: rgba(217, 115, 78, .06);
-  font-size: 12px;
-  line-height: 1.75;
-  color: var(--ink-2);
-  overflow-wrap: anywhere;
-}
-.skip-note b { color: var(--ink); font-weight: 800; }
 .dynamic {
   margin: 14px 0 0;
   padding: 12px 14px;

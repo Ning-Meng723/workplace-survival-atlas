@@ -8,11 +8,11 @@
 <meta name="description" content="20道职场情景题，看看你的职场生存状态，解锁专属动物画像。无需登录，不填写个人信息。">
 <meta name="theme-color" content="#F6F5FC">
 <!-- 页面级数据不在这里硬编码：题目与分值只在 data/题库.json，结果文案只在 data/结果文案.json -->
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=20261201b">
 </head>
 <body data-build="UX02" data-screen="entry">
 
-<a class="skip" href="#main">跳到正文</a>
+<a class="skip" href="#main">直达主要内容</a>
 
 <main class="wrap" id="main">
 
@@ -135,7 +135,7 @@
 
       <div class="quiz-options" id="quiz-options" role="group" aria-label="四个选项"></div>
 
-      <!-- 2026-12-01：按最新要求移除「跳过本题，暂不回答」按钮；20 题必须逐题作答。 -->
+      <!-- 2026-12-01：本页只保留四个选项；20 题必须逐题作答，不提供其它操作入口。 -->
 
       <!-- 提交前完整性拦截提示（保留作为防御：正常流程下 20 题逐题作答，不会触发）：
            标题、题号清单、按钮文案全部由 js/app.js 的 paintMissing() 运行时填入，不写死题目。 -->
@@ -216,10 +216,6 @@
       </div>
       <div class="radar-wrap" id="radar-wrap"></div>
       <ul class="dim-list" id="result-dims"></ul>
-      <!-- UX02：有跳过时才显示，X 由 js/result.js 填入 -->
-      <p class="skip-note" id="result-skip-note" hidden>
-        本次跳过了 <b id="result-skip-count">0</b> 道题，相关维度根据已回答的题目计算。部分维度的数据较少，结果仅供娱乐参考。
-      </p>
       <p class="dynamic" id="result-dynamic"></p>
     </section>
 
@@ -303,8 +299,8 @@
   </div>
 </div>
 
-<script src="js/scoring.js"></script>
-<script src="js/result.js"></script>
-<script src="js/app.js"></script>
+<script src="js/scoring.js?v=20261201b"></script>
+<script src="js/result.js?v=20261201b"></script>
+<script src="js/app.js?v=20261201b"></script>
 </body>
 </html>

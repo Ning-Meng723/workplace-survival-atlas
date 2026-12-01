@@ -177,8 +177,8 @@
       dims: dims,
       lowDim: low.dim,
       highDim: high.dim,
-      answerCount: result.answerCount || null,   // UX02：有跳过时才有，各维有效回答数
-      totalSkipped: num(result.totalSkipped),    // UX02：跳过题数，0 表示全答
+      answerCount: result.answerCount || null,   // 历史字段：各维有效回答数，常规结果里为空
+      totalSkipped: num(result.totalSkipped),    // 历史字段：常规结果恒为 0
       partial: !!result.partial,
       A: f1(result.A_display != null ? result.A_display : result.A),
       R: f1(result.R_display != null ? result.R_display : result.R),
@@ -308,18 +308,6 @@
     var dimList = $('result-dims');
     if (dimList) dimList.className = model.answerCount ? 'dim-list has-count' : 'dim-list';
 
-    // UX02：跳过说明（没有跳过就整段不出现）
-    var note = $('result-skip-note');
-    var noteN = $('result-skip-count');
-    if (note) {
-      if (model.totalSkipped > 0) {
-        if (noteN) noteN.textContent = String(model.totalSkipped);
-        note.removeAttribute('hidden');
-      } else {
-        note.setAttribute('hidden', '');
-        if (noteN) noteN.textContent = '0';
-      }
-    }
     set('result-dynamic', model.dynamic);
 
     // 模块 4
@@ -332,7 +320,7 @@
     }
 
     // 2026-11-30：模块 1 的整体状态配图。
-    // RESULT-002 首屏优化后 index.html 里的 #result-state-illust 已移除，本段变成空转（找不到元素即跳过），
+    // RESULT-002 首屏优化后 index.html 里的 #result-state-illust 已移除，本段变成空转（找不到元素即略过），
     // 保留的原因：以后要恢复状态插画只需还原那段 <figure>，这里不用再改代码。
     // 只用「加载成功」才揭开 figure —— 图片缺失/加载失败时保持 hidden，页面退化成原来的纯文字徽章，
     // 不会出现碎图图标或空白框。complete 兜底是因为缓存命中的同源图在部分浏览器不触发 onload。

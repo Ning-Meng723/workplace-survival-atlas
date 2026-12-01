@@ -1,16 +1,19 @@
 /* ============================================================
-   《你的职场生存状态图鉴》V1.0 — 入口页 + 答题页 + 结果页（UX02）
+   《你的职场生存状态图鉴》V1.0 — 入口页 + 答题页 + 结果页
    UX01 的三处交互（自动切题 / 删完成页 / 分享卡弹窗）保持不变；
-   UX02 新增「主动跳过」；2026-11-30 按最新产品决策调整「正式结果的生成条件」：
-     1) 每题四个选项下方多一个「跳过本题，暂不回答」，点了也自动进入下一题；
-        跳过不记录答案、不产生任何分值（不记 0 分、不补中间分）、不中断答题流程。
-     2) 正式结果必须基于完整的 20 道题：提交 / 查看结果时检查 20 题是否全部回答，
-        跳过的题也算「未回答」。有缺题就不生成结果、列出全部未答题号、给「去补答」入口，
+   2026-12-01 起的产品口径：
+     1) 20 题必须逐题作答，每题只有四个选项，不提供其它操作入口；
+        选中后自动进入下一题，也可以返回改选，答案不清除。
+     2) 正式结果必须基于完整的 20 道题：提交时检查 20 题是否全部回答，
+        有缺题就不生成结果、列出全部未答题号、给「去补答」入口，
         补答完成后可重新提交；绝不替用户选答案、不自动补分。
      3) 计分算法一字未改：20 题全答时 scoreBank 走全题作答路径，
         维度指数 = ((S - 4) / 12) × 100；整体状态 / 动物判定 / 副称号 / 结果文案全部原样。
-     4) 退出与进度保存沿用原有 localStorage（answers / skipped / order / index），重新进入可恢复。
-     5) 左右滑动同样绕不过：当前题没选也没跳过，就停在原地。
+     4) 退出与进度保存沿用原有 localStorage（answers / order / index），重新进入可恢复；
+        历史存档里的兼容字段只读不用，不影响任何计算与展示。
+     5) 左右滑动同样绕不过：当前题没选就停在原地。
+     6) 2026-12-01 修复：所有事件绑定都先判空，选项点击委托最先注册，
+        即使某个页面元素不存在或资源版本错配，也不会拖垃整页交互。
    数据纪律（一字未松）：
      - 题目 / 选项 / option_id / score 只从 data/题库.json 读，页面代码里没有一道题的原文。
      - 文案只从 data/结果文案.json 读，页面代码里没有一句正式文案。
@@ -25,7 +28,7 @@
   var BANK_PATH = 'data/题库.json';
   var COPY_PATH = 'data/结果文案.json';
   var STORE_KEY = 'atlas.quiz.v1';
-  var STORE_VERSION = 2;        // v2：新增 skipped（跳过记录），与 v1 存档结构不同
+  var STORE_VERSION = 2;        // v2：兼容历史存档结构，与 v1 不通用
   var NAV_THROTTLE_MS = 120;    // 防手抖双击连跳两题
   var AUTO_ADVANCE_MS = 360;    // 选中后停顿：先让用户看见选中反馈，再走
   var TAP_GUARD_MS = 180;       // 自动切题后短暂忽略选项点击，防连点误选下一题
@@ -47,7 +50,7 @@
     bankKey: '',
     questions: [],          // 严格按题库.json 的顺序
     answers: {},            // question_id → option_id（已回答）
-    skipped: {},            // question_id → true（已主动跳过，不计分；与 answers 互斥）
+    skipped: {},            // 历史字段：仅用于兼容旧存档，页面已无入口，恒为空
     order: {},              // question_id → [4 个 option_id]，显示顺序，持久化后不再变
     index: 0,
     phase: 'answering',     // 'answering' | 'result'
@@ -61,7 +64,7 @@
 
   var hintTimer = null;
   var defaultHint = '无需登录 · 答完直接看结果';
-  var quizDefaultHint = '选一个选项，或点「跳过本题」继续';
+  var quizDefaultHint = '选一个选项，继续下一题';
   var navLocked = false;
   var submitting = false;
   var autoTimer = null;         // 自动切题的定时器（同一时刻只允许一个）
@@ -71,6 +74,12 @@
   var restartConfirm = { armed: false, timer: null, btn: null, label: '' };
 
   function $(id) { return document.getElementById(id); }
+  /** 2026-12-01：所有事件绑定统一走这里。元素不存在时静默略过，
+      绝不会因为某一个按钮被移除就让后面的绑定全部中断。 */
+  function on(id, type, fn) {
+    var el = $(id);
+    if (el && el.addEventListener) el.addEventListener(type, fn);
+  }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
   // ---------------- 轻提示 ----------------
@@ -272,7 +281,7 @@
       q = qs[i];
       var oid = raw.answers ? raw.answers[q.id] : null;
       if (typeof oid === 'string' && optOwnedBy(q, oid)) { state.answers[q.id] = oid; any = true; }
-      else if (raw.skipped && raw.skipped[q.id]) { state.skipped[q.id] = true; any = true; }   // 已回答优先于已跳过
+      else if (raw.skipped && raw.skipped[q.id]) { state.skipped[q.id] = true; any = true; }   // 已回答优先
       var ord = raw.order ? raw.order[q.id] : null;
       if (isOrderValid(q, ord)) state.order[q.id] = ord.slice();
     }
@@ -308,10 +317,10 @@
   // ---------------- 状态计算 ----------------
   function countAnswers() { return Object.keys(state.answers).length; }
   function countSkipped() { return Object.keys(state.skipped).length; }
-  /** 已处理 = 已回答 + 已跳过。进度条与「还差几题」都按这个口径 */
+  /** 已处理 = 已回答（含历史兼容字段）。进度条与「还差几题」都按这个口径 */
   function countTreated() { return countAnswers() + countSkipped(); }
   function isTreated(qid) { return !!(state.answers[qid] || state.skipped[qid]); }
-  /** 既没选也没跳过 → 才算「还没处理」（答题过程口径：用于「还差几题没碰到」） */
+  /** 没作答 → 才算「还没处理」（答题过程口径：用于「还差几题没碰到」） */
   function missingIds() {
     var m = [], i;
     for (i = 0; i < state.questions.length; i++) {
@@ -321,8 +330,7 @@
   }
   /**
    * 提交 / 查看结果的口径：没有答案 = 未回答。
-   * 「主动跳过」和「还没碰到」都算未回答——跳过的题不记录答案，自然不能生成正式结果。
-   * 与 missingIds() 的区别：missingIds 只算「还没处理」，跳过的题不算；这里跳过的题要算。
+   * 与 missingIds() 的区别：missingIds 按「已处理」统计；这里严格按「有没有答案」统计。
    * 返回值按题库顺序，元素就是 question_id（Q01…Q20），可直接作为题号展示。
    */
   function unansweredIds() {
@@ -426,7 +434,7 @@
     if (state.phase !== 'answering' || !state.ready) return false;
     var q = state.questions[state.index];
     if (!optOwnedBy(q, oid)) return false;
-    delete state.skipped[q.id];         // 选选项 = 改回「已回答」，跳过标记必须摘掉
+    delete state.skipped[q.id];         // 选选项时清掉历史标记，保证每题只有一份答案
     state.answers[q.id] = oid;          // ← 只存 option_id，先落盘再谈切题
     save();
     refreshBlock();                     // 补答中：按最新未答题号重画拦截面板（全答完则给「重新提交」）
@@ -442,9 +450,8 @@
   }
 
   /**
-   * 主动跳过：只记 question_id + status=skipped。
-   * 不写 option_id、不写 score、不当 0 分，scoring 层也拿不到任何分值。
-   * 已跳过的题再点一次 = 取消跳过（回到「还没处理」，可重新选）。
+   * 历史兼容函数：页面已无入口，保留仅为兼容旧存档与验收脚本。
+   * 不写 option_id、不写 score、不当 0 分，不会进入正式结果的计分。
    */
   function skipCurrent(auto) {
     if (state.phase !== 'answering' || !state.ready) return false;
@@ -453,13 +460,13 @@
       delete state.skipped[q.id];
       save();
       renderState();
-      flashQuizHint('已取消跳过，这道题还需要选一个选项。', 2600);
+      flashQuizHint('这道题还需要选一个选项。', 2600);
       return false;
     }
-    delete state.answers[q.id];         // 改答→跳过时，旧 option_id 必须清掉，不留半条记录
+    delete state.answers[q.id];         // 改答时先清掉旧 option_id，不留半条记录
     state.skipped[q.id] = true;
     save();
-    refreshBlock();                     // 跳过也是「未回答」，面板清单要同步
+    refreshBlock();                     // 未作答清单要同步刷新
     renderState();
     if (auto !== false) {
       cancelAdvance();
@@ -471,11 +478,11 @@
     return true;
   }
 
-  /** 自动切题：不经过节流阀，避免恰好被滑动锁吞掉；但必须确认当前题已处理（答或跳过） */
+  /** 自动切题：不经过节流阀，避免恰好被滑动锁吞掉；但必须确认当前题已作答 */
   function advance() {
     if (state.phase !== 'answering' || !state.ready || cardModalOpen) return false;
     var q = state.questions[state.index];
-    if (!isTreated(q.id)) return false;          // 没答也没跳过，就绝不动
+    if (!isTreated(q.id)) return false;          // 没作答就绝不动
     if (state.index >= state.questions.length - 1) return finishToResult();
     state.index++;
     save();
@@ -489,7 +496,7 @@
     if (!navAllowed()) return false;
     var q = state.questions[state.index];
     if (!isTreated(q.id)) {
-      flashQuizHint('先选一个选项，或点「跳过本题」，才能进入下一题。', 2600);
+      flashQuizHint('先选一个选项，才能进入下一题。', 2600);
       return false;
     }
     cancelAdvance();
@@ -523,11 +530,11 @@
   }
 
   /**
-   * 提交 / 查看结果的出口（答完或跳过第 20 题时自动触发，验收脚本也可直接调 tryComplete）。
+   * 提交 / 查看结果的出口（答完第 20 题时自动触发，验收脚本也可直接调 tryComplete）。
    * 最新产品决策：正式结果必须基于完整的 20 道题。
-   *   - 答题过程中允许跳过，跳过不中断流程；但提交时「跳过的题」与「没碰到的题」都算未回答。
+   *   - 提交时所有没写答案的题都算未回答。
    *   - 有未回答 → 不生成结果、列出全部未答题号、给返回补答入口；补答完可重新提交。
-   *   - 不自动补答案：不设默认选项、不补平均/中间分、不把跳过当有效答案。
+   *   - 不自动补答案：不设默认选项、不补平均/中间分。
    *   - 计分算法不在这里改：20 题全答时 scoreBank 走全题作答路径，公式仍是 ((S-4)/12)×100。
    */
   function finishToResult() {
@@ -580,7 +587,7 @@
       if (title) title.textContent = '还有 ' + un.length + ' 题没答完，暂时不能生成结果';
       if (body) {
         body.textContent = '正式结果需要答完全部 20 题。还没回答：' + un.join('、') +
-          '。跳过的题也要补答，系统不会替你选答案。';
+          '。请回到对应题目补答，系统不会替你选答案。';
       }
       if (btn) {
         btn.textContent = first >= 0
@@ -599,7 +606,7 @@
     }
   }
 
-  /** 补答 / 改跳过之后：拦截面板若正挂着，就按最新未答题号刷新；不自动补任何答案 */
+  /** 补答之后：拦截面板若正挂着，就按最新未答题号刷新；不自动补任何答案 */
   function refreshBlock() {
     if (!blockState) return;
     if (!blockState.missing) { hideBlock(); return; }   // 旧式「维度不足」面板（防御分支）：补一题就收起
@@ -629,7 +636,7 @@
     var el = $('quiz-block');
     if (title) title.textContent = '还不能生成结果';
     if (body) {
-      body.textContent = parts.join('；') + '。跳过的题可以点回去重新选，跳过本身不计分。';
+      body.textContent = parts.join('；') + '。请回到对应题目补答。';
     }
     if (btn) btn.textContent = target >= 0 ? ('去补答第 ' + pad2(target + 1) + ' 题 →') : '去补答 →';
     if (el) el.removeAttribute('hidden');
@@ -1036,8 +1043,8 @@
       count: countTreated(),
       answered: countAnswers(),
       skipped: countSkipped(),
-      missing: missingIds(),              // 还没处理的题（既没答也没跳过）
-      unanswered: unansweredIds(),       // 提交口径：没有答案的题（含跳过），必须为空才能出结果
+      missing: missingIds(),              // 还没处理的题
+      unanswered: unansweredIds(),       // 提交口径：没有答案的题，必须为空才能出结果
       autoPending: !!autoTimer,
       modalOpen: cardModalOpen,
       blockVisible: !!blockState,
@@ -1062,43 +1069,17 @@
       var ns = (raw.skipped && Object.keys(raw.skipped).length) || 0;
       if (na || ns) {
         var resumeLabel = '继续上次作答 <span class="arrow" aria-hidden="true">→</span>';
-        $('btn-start').innerHTML = resumeLabel;
-        // 进度按「已回答」计；跳过的题单独提示待补答，退出重进时答案与跳过记录都会恢复
-        defaultHint = '上次已答 ' + na + '/20 题' + (ns ? '（' + ns + ' 题跳过待补答）' : '') + ' · 答案只存在这台设备';
+        var startBtn = $('btn-start');
+        if (startBtn) startBtn.innerHTML = resumeLabel;
+        // 进度按「已回答」计，退出重进时答案会恢复
+        defaultHint = '上次已答 ' + na + '/20 题 · 答案只存在这台设备';
         setHint(defaultHint, false);
       }
     }
 
-    $('btn-start').addEventListener('click', enterQuiz);
-    $('btn-prev').addEventListener('click', prev);
-    $('btn-restart').addEventListener('click', function () { onRestartClick(this); });
-    $('btn-back-entry').addEventListener('click', function () { showScreen('entry'); });
-    $('btn-result-back').addEventListener('click', function () {
-      closeCardModal(true);
-      showScreen('entry');
-    });
-    // 改答案：回到第 20 题，答案全部保留（替代被删掉的完成页里的「回去改答案」）
-    $('btn-result-edit').addEventListener('click', function () {
-      if (!state.ready) return;
-      state.phase = 'answering';
-      state.index = state.questions.length - 1;
-      save();
-      showScreen('quiz');
-      render();
-    });
-    $('btn-result-restart').addEventListener('click', function () {
-      restart();
-      showScreen('quiz');               // 清空旧答案与旧结果，从第 1 题重来
-    });
-    $('btn-make-card').addEventListener('click', makeCard);
-    $('card-close').addEventListener('click', function () { closeCardModal(); });
-
-    // 2026-12-01：「跳过本题」按钮已移除，事件绑定一并删除；20 题必须逐题作答。
-    // skipped 数据结构保留仅为兼容旧存档与防御逻辑，页面上已无任何入口可触发。
-    $('btn-block-goto').addEventListener('click', gotoBlockTarget);
-
-    // 事件委托：无论点到按钮本身还是里面的文字，都按 option_id 记录
-    $('quiz-options').addEventListener('click', function (e) {
+    // 选项点击委托必须最先注册：这是整页最核心的交互，
+    // 即使后面某个页面元素缺失、或 HTML 与 JS 版本错配，也不会连带拖垮它。
+    on('quiz-options', 'click', function (e) {
       if (tapGuard) return;             // 刚自动切题：忽略这一下，避免误选下一题
       var t = e.target;
       while (t && t !== this) {
@@ -1109,6 +1090,31 @@
         t = t.parentNode;
       }
     });
+
+    on('btn-start', 'click', enterQuiz);
+    on('btn-prev', 'click', prev);
+    on('btn-restart', 'click', function () { onRestartClick(this); });
+    on('btn-back-entry', 'click', function () { showScreen('entry'); });
+    on('btn-result-back', 'click', function () {
+      closeCardModal(true);
+      showScreen('entry');
+    });
+    // 改答案：回到第 20 题，答案全部保留（替代被删掉的完成页里的「回去改答案」）
+    on('btn-result-edit', 'click', function () {
+      if (!state.ready) return;
+      state.phase = 'answering';
+      state.index = state.questions.length - 1;
+      save();
+      showScreen('quiz');
+      render();
+    });
+    on('btn-result-restart', 'click', function () {
+      restart();
+      showScreen('quiz');               // 清空旧答案与旧结果，从第 1 题重来
+    });
+    on('btn-make-card', 'click', makeCard);
+    on('card-close', 'click', function () { closeCardModal(); });
+    on('btn-block-goto', 'click', gotoBlockTarget);
 
     bindSwipe();
     bindModal();
@@ -1126,7 +1132,7 @@
       prev: prev,
       select: function (oid) { return selectOption(oid, false); },   // 程序化：不自动切题
       pick: function (oid) { return selectOption(oid, true); },      // 模拟真实点击：会安排自动切题
-      skip: function (auto) { return skipCurrent(auto === undefined ? false : !!auto); },  // 跳过当前题
+      skip: function (auto) { return skipCurrent(auto === undefined ? false : !!auto); },  // 历史兼容出口
       advance: function () { return advance(); },
       treated: isTreated,
       counts: function () {
