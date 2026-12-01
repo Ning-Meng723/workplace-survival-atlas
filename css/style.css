@@ -1,0 +1,1393 @@
+/* ============================================================
+   《你的职场生存状态图鉴》V1.0 — 样式
+   W05 阶段：只有入口页；答题页/结果页的样式槽位已预留（见文件末尾）
+   原则：手机优先、零外部依赖、无网络字体、色值取自 结果文案.json 的官方主色
+   ============================================================ */
+
+:root {
+  --paper: #F6F5FC;          /* 浅紫白底（全站与首页统一） */
+  --card: #FFFFFF;
+  --ink: #1F1B2E;            /* 主文字 */
+  --ink-2: #5C5773;          /* 次要文字 */
+  --ink-3: #8F8AA6;          /* 极次要 */
+  --line: rgba(31, 27, 46, 0.08);
+  --brand: #6C5CE7;          /* 蓝紫品牌色：强调色 */
+
+  --sp-shulian: #7A8B7A;
+  --sp-zhaomaomao: #D9734E;
+  --sp-shuitun: #C9B48A;
+  --sp-huli: #B5643C;
+  --sp-qie: #4A6478;
+
+  --r-lg: 22px;
+  --r-md: 16px;
+  --shadow: 0 1px 2px rgba(31, 27, 46, .04), 0 8px 24px rgba(31, 27, 46, .06);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  /* 底部固定操作条留出空间 + iPhone 安全区 */
+  padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+}
+
+img { display: block; max-width: 100%; }
+
+/* ---------- 屏幕切换：只有 entry 可见，其余留给 W06 / W07 ---------- */
+.screen[hidden] { display: none; }
+
+/* ---------- 版心 ---------- */
+.wrap {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 18px 20px 0;
+}
+
+/* ---------- 顶栏 ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0 2px;
+  font-size: 12px;
+  letter-spacing: .04em;
+  color: var(--ink-3);
+}
+.topbar .brand { font-weight: 700; color: var(--ink-2); }
+
+/* ---------- 首屏 ---------- */
+.hero { padding: 22px 0 4px; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .7);
+  font-size: 12px;
+  color: var(--ink-2);
+  letter-spacing: .02em;
+}
+.chip .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--brand);
+}
+
+h1 {
+  margin: 14px 0 10px;
+  font-size: clamp(30px, 8.6vw, 40px);
+  line-height: 1.22;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+h1 .hl {
+  /* 手写感下划线：跟着最后一行文字走，不用图片 */
+  background-image: linear-gradient(transparent 62%, rgba(217, 115, 78, .34) 62%, rgba(217, 115, 78, .34) 92%, transparent 92%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.lead {
+  margin: 0 0 6px;
+  font-size: 15px;
+  line-height: 1.78;
+  color: var(--ink-2);
+}
+.lead strong { color: var(--ink); font-weight: 700; }
+
+/* ---------- 三个事实小条 ---------- */
+.facts {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0 4px;
+  padding: 0;
+  list-style: none;
+}
+.facts li {
+  flex: 1;
+  padding: 9px 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .8);
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+.facts b { display: block; font-size: 15px; color: var(--ink); font-weight: 800; }
+
+/* ---------- 五物种占位横排 ---------- */
+.section-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 26px 0 10px;
+}
+.section-title h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .01em;
+}
+.section-title span { font-size: 11.5px; color: var(--ink-3); }
+
+.species-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+  margin: 0;
+  padding: 2px 0 0;
+}
+
+.sp-card {
+  /* 一行 3 个、第二行 2 个居中：5 种结果一眼看全，不用横滑 */
+  flex: 0 0 calc((100% - 18px) / 3);
+  padding: 10px 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.sp-card img { width: 46px; height: 46px; margin: 0 auto 7px; }
+.sp-card .sp-name { font-size: 12.5px; font-weight: 800; }
+.sp-card .sp-title { margin-top: 2px; font-size: 10.5px; color: var(--ink-3); line-height: 1.35; }
+
+/* ---------- 介绍正文 ---------- */
+.prose {
+  margin: 26px 0 0;
+  padding: 16px 16px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, .72);
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--ink-2);
+}
+.prose p { margin: 0 0 10px; }
+.prose p:last-child { margin-bottom: 0; }
+.prose .k { color: var(--ink); font-weight: 700; }
+
+/* ---------- 娱乐性质声明 ---------- */
+.notice {
+  margin: 18px 0 0;
+  padding: 13px 15px;
+  border: 1px dashed rgba(31, 27, 46, .18);
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, .5);
+  font-size: 12.5px;
+  line-height: 1.72;
+  color: var(--ink-2);
+}
+.notice b { color: var(--ink); }
+.notice ul { margin: 7px 0 0; padding-left: 17px; }
+.notice li { margin: 2px 0; }
+
+/* ---------- 底部固定操作条 ---------- */
+.actionbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to top, var(--paper) 62%, rgba(246, 245, 252, 0));
+  pointer-events: none;
+}
+.actionbar-inner {
+  max-width: 560px;
+  margin: 0 auto;
+  pointer-events: auto;
+}
+
+.btn-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 15px 18px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--brand);
+  color: #fff;
+  font-family: inherit;
+  font-size: 16.5px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(108, 92, 231, .26);
+  transition: transform .12s ease, box-shadow .18s ease, background .18s ease;
+}
+.btn-primary:active { transform: translateY(1px) scale(.994); box-shadow: 0 6px 16px rgba(108, 92, 231, .24); }
+.btn-primary .arrow { transition: transform .18s ease; }
+.btn-primary:hover .arrow { transform: translateX(3px); }
+
+.btn-hint {
+  margin: 8px 0 0;
+  min-height: 16px;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--ink-3);
+  line-height: 1.4;
+}
+.btn-hint.is-alert { color: var(--brand); }
+
+/* ---------- 页脚 ---------- */
+.foot {
+  margin: 26px 0 0;
+  padding: 0 0 4px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--ink-3);
+  line-height: 1.7;
+}
+
+/* ---------- 无障碍 ---------- */
+:focus-visible {
+  outline: 3px solid rgba(217, 115, 78, .55);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+.skip:focus {
+  left: 12px; top: 12px;
+  padding: 8px 12px;
+  background: #fff;
+  border-radius: 8px;
+  z-index: 99;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* ---------- 窄屏微调 ---------- */
+@media (max-width: 360px) {
+  .wrap { padding-left: 16px; padding-right: 16px; }
+  .actionbar { padding-left: 16px; padding-right: 16px; }
+  .species-strip { gap: 6px; }
+  .sp-card { flex-basis: calc((100% - 12px) / 3); padding: 9px 4px 8px; }
+  .sp-card img { width: 40px; height: 40px; }
+  .sp-card .sp-name { font-size: 12px; }
+  .sp-card .sp-title { font-size: 10px; }
+}
+
+/* ============================================================
+   W06 答题页样式（入口页上方所有规则保持 W05 原样，未改动）
+   原则：手机优先、大点击区、长文本不截断、零外部依赖
+   ============================================================ */
+.actionbar[hidden],
+.quiz-body[hidden],
+.quiz-load[hidden] { display: none; }
+
+.quiz-head { padding: 22px 0 4px; }
+.quiz-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.quiz-count {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.quiz-head-actions { display: flex; gap: 12px; flex-shrink: 0; }
+.link-btn {
+  border: 0;
+  padding: 4px 0;
+  background: none;
+  color: var(--ink-3);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.link-btn:hover { color: var(--ink); }
+
+.quiz-progress {
+  height: 8px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: rgba(31, 27, 46, .09);
+  overflow: hidden;
+}
+.quiz-progress-fill {
+  width: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--brand);
+  transition: width .25s ease;
+}
+.quiz-progress-label {
+  margin: 7px 0 0;
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+
+.quiz-qtag {
+  margin-top: 26px;
+  font-size: 12px;
+  letter-spacing: .03em;
+  color: var(--ink-3);
+}
+.quiz-qtag-sep { margin: 0 7px; }
+.quiz-stem {
+  margin: 10px 0 0;
+  font-size: clamp(21px, 5.9vw, 27px);
+  line-height: 1.5;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.quiz-guide {
+  margin: 9px 0 0;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 22px 0 0;
+}
+.opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 14px 15px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  font-family: inherit;
+  font-size: 14.5px;
+  line-height: 1.65;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, transform .12s ease;
+}
+.opt:active { transform: scale(.995); }
+.opt.is-selected {
+  border-color: var(--brand);
+  background: rgba(217, 115, 78, .09);
+  box-shadow: 0 0 0 2px rgba(217, 115, 78, .18), var(--shadow);
+}
+.opt-tag {
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(31, 27, 46, .07);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-2);
+}
+.opt.is-selected .opt-tag { background: var(--brand); color: #fff; }
+.opt-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.quiz-tip {
+  margin: 16px 0 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+.quiz-tip-sub {
+  display: block;
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+
+/* ---------- 答题页：跳过本题（UX02） ---------- */
+.skip-btn {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin: 14px 0 0;
+  padding: 0 14px;
+  border: 1px dashed rgba(31, 27, 46, .22);
+  border-radius: var(--r-md);
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: border-color .16s ease, color .16s ease, background .16s ease;
+}
+.skip-btn:hover { border-color: rgba(31, 27, 46, .34); color: var(--ink); }
+.skip-btn:active { transform: scale(.995); }
+.skip-btn.is-skipped {
+  border-style: solid;
+  border-color: rgba(31, 27, 46, .22);
+  background: rgba(31, 27, 46, .05);
+  color: var(--ink-2);
+  font-weight: 700;
+}
+.skip-state {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+
+/* 有效回答不足时的拦截面板（不自动替用户选答案，只给可点入口） */
+.quiz-block {
+  margin: 16px 0 0;
+  padding: 14px 15px;
+  border: 1px solid rgba(217, 115, 78, .38);
+  border-left: 3px solid var(--brand);
+  border-radius: var(--r-md);
+  background: rgba(217, 115, 78, .07);
+}
+.quiz-block-title { display: block; font-size: 13px; color: var(--ink); }
+.quiz-block-body {
+  margin: 6px 0 10px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.quiz-block .btn-ghost {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgba(31, 27, 46, .16);
+  border-radius: 999px;
+  background: var(--card);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+.quiz-load {
+  margin: 40px 0;
+  padding: 20px;
+  border: 1px dashed rgba(31, 27, 46, .18);
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, .6);
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 答题页底部导航（UX01：自动切题，只留「上一题」） ---------- */
+.quiz-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.quiz-nav .btn-ghost {
+  flex: 0 0 auto;
+  min-width: 104px;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .85);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+.quiz-nav-tip {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+.quiz-nav-tip.is-alert { color: var(--brand); }
+.btn-ghost:disabled,
+.btn-primary:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* ---------- 完成态已删除（UX01）：第 20 题选完直接进结果页，不再有中间页 ---------- */
+
+@media (max-width: 360px) {
+  .quiz-stem { font-size: 20px; }
+  .quiz-head-actions { gap: 9px; }
+  .opt { min-height: 56px; padding: 12px; gap: 9px; font-size: 14px; }
+  .quiz-nav { gap: 9px; }
+  .quiz-nav .btn-ghost { min-width: 92px; padding: 0 12px; font-size: 14px; }
+  .quiz-nav-tip { font-size: 11px; }
+}
+
+/* ============================================================
+   W07 结果页 + W08 分享卡片样式
+   上方 W05 入口页 / W06 答题页规则一字未改，这里全是新增。
+   7 个模块顺序由 HTML 的 data-module 固定，CSS 只负责排版。
+   ============================================================ */
+.result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 22px 0 12px;
+}
+.result-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: var(--ink-3);
+}
+.result-head-actions { display: flex; gap: 14px; flex-shrink: 0; }
+
+.result-mod {
+  margin: 0 0 14px;
+  padding: 18px 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.mod-title {
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  color: var(--ink-3);
+}
+
+/* 模块 1：主物种 + 副称号 */
+.hero-mod {
+  background: linear-gradient(180deg, rgba(255,255,255,.96), rgba(255,255,255,.78));
+  border-top: 4px solid var(--brand);
+}
+.result-hero { display: flex; align-items: center; gap: 16px; }
+/* RESULT-002：主图是透明底 PNG，不再需要白色圆角容器；object-fit:contain 保证不裁切不变形 */
+.result-hero-img {
+  flex: 0 0 88px;
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+  background: transparent;
+}
+.result-hero-text { min-width: 0; }
+.result-like {
+  margin: 0 0 2px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+#result-species {
+  margin: 0;
+  font-size: clamp(28px, 8vw, 36px);
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.result-species-title {
+  margin: 3px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brand);
+  overflow-wrap: anywhere;
+}
+.subtitle-box {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(31, 27, 46, .045);
+}
+.subtitle-label {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.subtitle-box b {
+  display: inline-block;
+  margin-top: 3px;
+  font-size: 16px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.subtitle-box p {
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+/* 模块 2：代表台词 */
+#mod-2 blockquote {
+  margin: 0;
+  padding: 4px 0 4px 16px;
+  border-left: 3px solid var(--brand);
+  font-size: clamp(17px, 4.9vw, 21px);
+  line-height: 1.75;
+  font-weight: 700;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* 模块 3：雷达图 + 五维分数 */
+.radar-wrap { margin: -4px auto 8px; max-width: 360px; }
+.radar { display: block; width: 100%; height: auto; }
+.dim-list { list-style: none; margin: 0; padding: 0; }
+.dim-row {
+  display: grid;
+  grid-template-columns: minmax(92px, auto) 1fr 46px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 12.5px;
+}
+/* RESULT-003：维度名 12.5→13px、颜色由 --ink-2(#5C5773) 加深到 #4A4560，手机端更易读；
+   极次要的「n/4 题」由 --ink-3(#8F8AA6) 提到 --ink-2，避免对比度不足。 */
+.dim-name { color: #4A4560; font-size: 13px; overflow-wrap: anywhere; }
+.dim-bar {
+  display: block;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(31, 27, 46, .08);
+  overflow: hidden;
+}
+.dim-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--brand);
+}
+.dim-num {
+  text-align: right;
+  font-size: 13.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+/* 有跳过时才出现第 4 列「3/4 题」，全答时不改变原有三列布局（W07 版式不动） */
+.dim-list.has-count .dim-row {
+  grid-template-columns: minmax(88px, auto) 1fr 42px 48px;
+}
+.dim-count {
+  text-align: right;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.dim-count.is-less { color: var(--brand); font-weight: 700; }
+.skip-note {
+  margin: 12px 0 0;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1px solid rgba(217, 115, 78, .28);
+  background: rgba(217, 115, 78, .06);
+  font-size: 12px;
+  line-height: 1.75;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.skip-note b { color: var(--ink); font-weight: 800; }
+.dynamic {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(31, 27, 46, .045);
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.dynamic strong { color: var(--ink); font-weight: 800; }
+
+/* 模块 4：整体状态徽章 */
+.state-badge {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+
+/* 模块 5 / 6 / 7：文案块 */
+.verdict, .advice {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.verdict strong, .advice strong { font-weight: 800; color: var(--brand); }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mini-card {
+  padding: 13px 13px 14px;
+  border-radius: 12px;
+  background: rgba(31, 27, 46, .045);
+}
+.mini-card h3 {
+  margin: 0 0 7px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-3);
+}
+.mini-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.mini-card strong { font-weight: 800; }
+.advice { margin-bottom: 16px; }
+#mod-7 .btn-primary { width: 100%; }
+.card-note {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--ink-3);
+}
+.card-note.is-alert { color: var(--brand); }
+
+/* ---------- 分享卡片弹窗（UX01）：桌面居中 / 手机近全屏 ---------- */
+body.is-locked,
+html.is-locked { overflow: hidden; }
+
+.card-modal[hidden] { display: none; }
+.card-modal {
+  position: fixed;
+  left: 0; right: 0; top: 0; bottom: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.card-modal-mask {
+  position: absolute;
+  left: 0; right: 0; top: 0; bottom: 0;
+  background: rgba(24, 21, 19, .64);
+}
+.card-modal-box {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 420px;
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  padding: 14px 14px 12px;
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: 0 24px 60px rgba(20, 18, 16, .38);
+  overscroll-behavior: contain;
+}
+.card-modal-box:focus { outline: none; }
+.card-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.card-modal-title {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .03em;
+  color: var(--ink-2);
+}
+.card-modal-close {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  margin: 0 -6px 0 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: inherit;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+.card-modal-close:hover { background: rgba(31, 27, 46, .07); }
+.card-modal-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  border-radius: 12px;
+}
+.card-modal-img {
+  display: block;
+  /* 宽高都交给 max-* 约束：浏览器会按原始比例缩放，不裁切也不变形 */
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 220px);
+  max-height: calc(100dvh - 220px);
+  margin: 0 auto;
+  border: 1px solid var(--line);      /* 卡片底色与弹窗底色相同，靠描边和阴影划出边界 */
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 2px 10px rgba(31, 27, 46, .06);
+}
+.card-modal-actions { margin-top: 12px; }
+.card-modal-actions .btn-primary { min-height: 48px; font-size: 15.5px; }
+.card-modal-note {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+
+@media (max-width: 480px) {
+  .card-modal { padding: 12px; }
+  .card-modal-box {
+    width: 100%;
+    max-width: none;
+    /* 高度跟随内容（图片最高占满视口），整块居中，避免底部大片空白 */
+    height: auto;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    padding: 12px 12px 10px;
+    border-radius: 18px;
+  }
+  .card-modal-img {
+    max-height: calc(100vh - 210px);
+    max-height: calc(100dvh - 210px);
+  }
+}
+
+/* 固定可见声明 / 版本号 / 隐私说明 */
+/* T015：声明区不再用橙色警示框，降为脚注级小字（结构与文案都不动，验收仍读 DOM） */
+.result-declare {
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.result-declare p {
+  margin: 0 0 3px;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--ink-3);
+}
+.result-declare p:last-child { margin-bottom: 0; }
+/* T015：版本号默认收起，需要时手动展开 */
+.result-versions {
+  display: block;
+  margin: 12px 0 0;
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.versions-fold > summary {
+  display: inline-block;
+  padding: 2px 0;
+  cursor: pointer;
+  list-style: none;
+  color: var(--ink-3);
+}
+.versions-fold > summary::-webkit-details-marker { display: none; }
+.versions-fold > summary::after {
+  content: " ▾";
+  font-size: 9px;
+}
+.versions-fold[open] > summary::after { content: " ▴"; }
+.versions-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.result-privacy {
+  margin: 10px 0 4px;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--ink-3);
+}
+
+@media (max-width: 380px) {
+  /* 320px 时「返回首页 / 修改答案 / 重新测试」会把产品名挤断行：改成上下两排 */
+  .result-head { flex-wrap: wrap; row-gap: 6px; }
+  .result-kicker { flex: 1 0 100%; }
+  .result-head-actions { width: 100%; justify-content: flex-end; }
+}
+
+@media (max-width: 360px) {
+  .result-mod { padding: 15px 14px 17px; }
+  .result-hero-img { flex-basis: 72px; width: 72px; height: 72px; }
+  .result-hero { gap: 12px; }
+  .dim-row { grid-template-columns: minmax(78px, auto) 1fr 42px; gap: 7px; font-size: 12px; }
+  .two-col { grid-template-columns: 1fr; }
+  .verdict, .advice { font-size: 14px; }
+}
+
+/* ============================================================
+   RESULT-001 结果页视觉优化（仅结果页）
+   全部规则带 body[data-screen="result"] 前缀，首页 / 答题页不受影响。
+   模块 id 与 data-module 1..7 沿用 W07 验收脚本依赖，本次只重排模块内容。
+   ============================================================ */
+body[data-screen="result"] .result-mod { margin: 0 0 12px; padding: 16px 16px 18px; }
+/* 结果页自己的 result-head 已含产品名 + 三个导航，隐藏全局顶栏避免品牌名重复出现两次 */
+body[data-screen="result"] .topbar { display: none; }
+
+/* ① 动物结果主卡：透明主图居中成为视觉中心；状态徽章、判词、副称号标签整合进本卡。
+   RESULT-002（2026-11-30 首屏优化）：
+     · 主图 120px → 152px（+27%），去掉白色方形底/圆角/投影，改为透明直出；
+     · 上下的间距整体收紧，让首屏更紧凑；
+     · 状态大插画已移除，本卡顺序：提示语 → 主图 → 名称 → 副称号 → 状态标签 → 一句话评价 → 小标签。 */
+body[data-screen="result"] .hero-mod {
+  position: relative;
+  overflow: hidden;
+  padding: 14px 16px 16px;
+  border-top: 4px solid var(--brand);
+}
+body[data-screen="result"] .hero-mod::before {
+  content: "";
+  position: absolute;
+  left: 50%; top: 14px;
+  width: 240px; height: 240px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: var(--brand);
+  opacity: .11;
+  filter: blur(30px);
+  pointer-events: none;
+}
+body[data-screen="result"] .hero-mod > * { position: relative; }
+body[data-screen="result"] .result-like {
+  margin: 0 0 4px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  color: var(--ink-3);
+}
+body[data-screen="result"] .result-hero {
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+body[data-screen="result"] .result-hero-img {
+  flex: 0 0 152px;
+  width: 152px; height: 152px;
+  object-fit: contain;                 /* 等比缩放，耳朵/尾巴/翅膀不被裁掉，也不拉伸 */
+  background: transparent;             /* 去掉原来的白色方形底 */
+  border-radius: 0;
+  box-shadow: none;
+}
+body[data-screen="result"] .result-hero-text { width: 100%; }
+body[data-screen="result"] #result-species { font-size: clamp(28px, 8.4vw, 36px); line-height: 1.18; }
+body[data-screen="result"] .result-species-title { margin-top: 2px; font-size: 14.5px; font-weight: 700; }
+body[data-screen="result"] .hero-badge-row { margin: 10px 0 0; text-align: center; }
+body[data-screen="result"] .state-badge { padding: 6px 15px; font-size: 13px; }
+/* 一句话结果评价（判词）：首屏唯一被强调的正文，字号介于名称与说明之间，不抢主图 */
+body[data-screen="result"] .verdict-hero {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--ink);              /* 比周围辅助文字更深：给到强调，但不加粗、不放大，不与动物名称争重点 */
+}
+
+/* 模块 1：整体状态大插画 —— 2026-11-30 RESULT-002 已从结果页移除
+   （与动物主图风格不统一、状态表达不明确）。原来的 .state-illust 样式一并删掉，
+   素材文件 assets/status-*.jpg 保留未删；要恢复就还原 index.html 里的 <figure> 与本段样式。 */
+
+/* RESULT-003：结果页没有底部固定操作条（actionbar 只在 entry / quiz 显示），
+   全局 body 的 padding-bottom:112px 是给那条固定栏预留的，在结果页就是纯空白。
+   这里收到 28px 正常底部留白 + 安全区，去掉约 84px 多余空白；卡片间距与滚动不受影响。 */
+body[data-screen="result"] { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+
+/* 模块 4「这一档在说什么」：判词已上移到首屏作一句话评价，本卡空置后隐藏（DOM 保留，7 模块编号不断层） */
+body[data-screen="result"] #mod-4[hidden] { display: none; }
+
+body[data-screen="result"] .subtitle-box {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(31, 27, 46, .035);
+}
+body[data-screen="result"] .subtitle-label { font-size: 11px; }
+body[data-screen="result"] .subtitle-box b { font-size: 14px; }
+body[data-screen="result"] .subtitle-box p { font-size: 12px; }
+
+/* ② 代表台词：保留左侧主题色装饰线，字号略放大、卡片不过高 */
+body[data-screen="result"] #mod-2 blockquote {
+  padding: 6px 0 6px 16px;
+  font-size: clamp(18px, 5.2vw, 22px);
+  line-height: 1.7;
+}
+
+/* ③ 五维状态图：标题 + 辅助说明；雷达图放大、减少上下留白 */
+body[data-screen="result"] .mod-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 10px; margin: 0 0 4px;
+}
+body[data-screen="result"] .mod-head .mod-title { margin: 0; }
+body[data-screen="result"] .mod-note {
+  font-size: 11px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+body[data-screen="result"] .radar-wrap { margin: 0 auto 4px; max-width: 100%; }
+body[data-screen="result"] .dim-row { padding: 5px 0; }
+body[data-screen="result"] .dim-bar { height: 8px; }
+body[data-screen="result"] .dynamic { margin-top: 12px; }
+
+/* ④ 这一档在说什么 / ⑥ 接下来可以试试：正文略放大，去掉多余下边距 */
+body[data-screen="result"] .verdict, body[data-screen="result"] .advice { font-size: 15px; }
+body[data-screen="result"] .advice { margin-bottom: 0; }
+
+/* ⑤ 优势 / 困境：双卡等高、窄屏不挤压 */
+body[data-screen="result"] .two-col > .mini-card { min-width: 0; }
+body[data-screen="result"] .mini-card { padding: 12px 12px 13px; }
+
+/* ⑦ 分享我的结果：按钮醒目、提示小字 */
+body[data-screen="result"] .share-mod .mod-title { margin-bottom: 10px; }
+body[data-screen="result"] .share-mod .btn-primary { min-height: 52px; font-size: 16px; }
+body[data-screen="result"] .card-note { margin-top: 9px; }
+
+@media (max-width: 360px) {
+  body[data-screen="result"] .result-hero-img { flex-basis: 128px; width: 128px; height: 128px; }
+  body[data-screen="result"] .result-like { font-size: 12px; }
+  body[data-screen="result"] .verdict-hero { font-size: 13.5px; line-height: 1.68; }
+  body[data-screen="result"] #result-species { font-size: 28px; }
+  body[data-screen="result"] .two-col { grid-template-columns: 1fr; }
+}
+
+/* ============================================================
+   结果页整页氛围底（2026-12-01 起：项目蓝紫，不再是动物主图虚化）
+   做法：用项目品牌色 #6C5CE7 的淡紫径向渐变，固定在视口当氛围底；
+        白色内容卡片本身不透明，正文对比度不受影响。
+   为什么改：五种动物原本各自用物种主色做背景/顶边/进度条/雷达，
+        和首页、答题页的蓝紫主色不一致；现在结果页 UI 配色统一走项目主色。
+        动物主图本身保持原样，只是不再拿来做背景。
+   ============================================================ */
+body[data-screen="result"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 20%,
+              rgba(108, 92, 231, .17) 0%,
+              rgba(108, 92, 231, .06) 42%,
+              rgba(246, 245, 252, 0) 72%);
+  pointer-events: none;
+  z-index: 0;                        /* 卡片层在 1，遮罩/弹窗在 20 以上，不受影响 */
+}
+body[data-screen="result"] .wrap { position: relative; z-index: 1; }
+
+/* 背景强度三档（临时预览页切换用；默认 = 淡）
+   淡（默认）= 淡紫氛围；浓 = 稍深一点；关 = 恢复原浅紫纯色底。 */
+body[data-screen="result"][data-backdrop="strong"]::before {
+  background: radial-gradient(ellipse at 50% 20%,
+              rgba(108, 92, 231, .28) 0%,
+              rgba(108, 92, 231, .10) 45%,
+              rgba(246, 245, 252, 0) 76%);
+}
+body[data-screen="result"][data-backdrop="off"]::before { display: none; }
+
+/* ============================================================
+   HOME 首页布局（仅首页）— UI-002 减法优化
+   目标：首页 = 简洁测试封面。首屏放下「品牌 + 主标题 + 副标题 + 三项信息 + 悬念提示」，
+       「开始测试」由底部常驻按钮承担；收获 / 一句话声明 / 页脚放在下方。
+   五种动物的名称、副标题、插画不在首页出现，留到结果页揭晓。
+   做法：所有新规则统一加 body[data-screen="entry"] 前缀，
+       答题页（W06）与结果页（W07/W08）的样式一行未动。
+   配色：浅色底 + 蓝紫品牌色（#6C5CE7），圆角卡片 + 轻阴影。
+   ============================================================ */
+body[data-screen="entry"] {
+  --h-bg: #F6F5FC;
+  --h-ink: #1F1B2E;
+  --h-ink-2: #5C5773;
+  --h-ink-3: #8F8AA6;
+  --h-brand: #6C5CE7;
+  --h-brand-deep: #5747D0;
+  --h-brand-soft: #EDEAFF;
+  --h-line: rgba(31, 27, 46, .08);
+  --h-shadow: 0 1px 2px rgba(31, 27, 46, .04), 0 8px 22px rgba(31, 27, 46, .06);
+
+  background-color: var(--h-bg);
+  background-image: none;          /* 首页去掉点阵纸纹，纯浅色底 */
+  color: var(--h-ink);
+  /* 底部固定条淡入后约 102px 高，正文底部留 108px，保证页脚不被遮住 */
+  padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+}
+
+body[data-screen="entry"] .wrap { padding: 14px 18px 0; }
+body[data-screen="entry"] .topbar { padding: 2px 0 0; color: var(--h-ink-3); }
+body[data-screen="entry"] .topbar .brand { color: var(--h-ink); }
+
+/* ---------- ① 首屏 ---------- */
+body[data-screen="entry"] .hero { padding: 10px 0 0; }
+
+body[data-screen="entry"] .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--h-brand-soft);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--h-brand-deep);
+}
+body[data-screen="entry"] .eyebrow .dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--h-brand);
+}
+
+body[data-screen="entry"] h1 {
+  margin: 0 0 12px;
+  font-size: clamp(28px, 7.8vw, 36px);
+  line-height: 1.32;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  color: var(--h-ink);
+  text-wrap: balance;            /* 窄屏折行时两行字数均衡，不出现「物？」孤行 */
+}
+body[data-screen="entry"] h1 .hl {
+  background-image: linear-gradient(transparent 58%, rgba(108, 92, 231, .20) 58%, rgba(108, 92, 231, .20) 94%, transparent 94%);
+}
+
+body[data-screen="entry"] .lead {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--h-ink-2);
+}
+body[data-screen="entry"] .lead strong { color: var(--h-ink); font-weight: 700; }
+
+/* 三项测试信息：一排三个矮卡片，等高、不做高模块。
+   第三项「无需填写个人信息」较长，窄屏允许折成两行，由 grid 自动拉齐高度。 */
+body[data-screen="entry"] .facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+body[data-screen="entry"] .facts li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 8px 5px;
+  border: 1px solid var(--h-line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: none;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--h-ink-2);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* 底部固定条里的主按钮（常驻显示，唯一的测试入口） */
+body[data-screen="entry"] .btn-primary {
+  min-height: 54px;
+  border-radius: 16px;
+  background: var(--h-brand);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(108, 92, 231, .26);
+}
+body[data-screen="entry"] .btn-primary:hover { background: var(--h-brand-deep); }
+body[data-screen="entry"] .btn-primary:active { background: var(--h-brand-deep); box-shadow: 0 6px 14px rgba(108, 92, 231, .24); }
+
+/* ---------- ②③ 通用区块 ---------- */
+body[data-screen="entry"] .home-block { margin: 22px 0 0; }
+body[data-screen="entry"] .home-title {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .01em;
+  line-height: 1.5;
+  color: var(--h-ink);
+}
+
+/* 悬念提示：只说「有五种」，五个紫色小圆点仅作计数装饰。
+   不出现动物名称、副标题或插画，避免提前揭晓结果。 */
+body[data-screen="entry"] .teaser {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border: 1px dashed rgba(108, 92, 231, .30);
+  border-radius: 14px;
+  background: rgba(237, 234, 255, .55);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: var(--h-brand-deep);
+  text-align: center;
+}
+body[data-screen="entry"] .teaser-dots { display: inline-flex; flex: 0 0 auto; gap: 4px; }
+body[data-screen="entry"] .teaser-dots i {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--h-brand); opacity: .35;
+}
+body[data-screen="entry"] .teaser-dots i:nth-child(3) { opacity: .85; }
+
+/* 2026-12-01：首页群像封面已按最新要求移除（原 ④ .home-cover 段删除）。
+   动物插画只在结果页出现；图片素材仍保留在 assets/，不删除。 */
+
+/* 测完你会得到：三条，图标 + 标题 + 一行补充 */
+body[data-screen="entry"] .value-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+body[data-screen="entry"] .value-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 10px 12px 11px;
+  border: 1px solid var(--h-line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--h-shadow);
+}
+body[data-screen="entry"] .v-icon {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--h-brand-soft);
+  color: var(--h-brand-deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+body[data-screen="entry"] .v-icon svg { width: 19px; height: 19px; display: block; }
+body[data-screen="entry"] .v-text { min-width: 0; }
+body[data-screen="entry"] .v-text b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.5;
+  color: var(--h-ink);
+  overflow-wrap: anywhere;
+}
+body[data-screen="entry"] .v-text p {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  line-height: 1.66;
+  color: var(--h-ink-3);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 免责声明：一句话，脚注级视觉权重 ---------- */
+body[data-screen="entry"] .notice {
+  margin: 16px 0 0;
+  padding: 10px 13px;
+  border: 1px solid rgba(31, 27, 46, .06);
+  border-radius: 14px;
+  background: rgba(31, 27, 46, .035);
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--h-ink-3);
+}
+body[data-screen="entry"] .foot {
+  margin: 16px 0 0;
+  font-size: 10.5px;
+  line-height: 1.7;
+  color: var(--h-ink-3);
+}
+
+/* ---------- 底部固定「开始测试」按钮：常驻显示 ----------
+   按用户反馈取消「滚动后淡入」，与旧版一致一直固定在底部；
+   入口唯一（#btn-start），正文底部已留 108px 内边距不遮挡，并避开 iPhone 安全区。
+   底条用实底，上方另加一道渐变过渡，避免正文文字从按钮底下透出来。 */
+body[data-screen="entry"] .actionbar {
+  background: var(--h-bg);
+}
+body[data-screen="entry"] .actionbar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 16px;
+  background: linear-gradient(to top, var(--h-bg), rgba(246, 245, 252, 0));
+  pointer-events: none;
+}
+body[data-screen="entry"] .btn-hint { color: var(--h-ink-3); }
+
+@media (max-width: 360px) {
+  body[data-screen="entry"] .wrap { padding-left: 16px; padding-right: 16px; }
+  body[data-screen="entry"] h1 { font-size: 27px; }
+  body[data-screen="entry"] .lead { font-size: 13.5px; }
+  body[data-screen="entry"] .facts { gap: 6px; }
+  body[data-screen="entry"] .facts li { font-size: 11px; padding: 8px 3px; min-height: 44px; }
+  body[data-screen="entry"] .teaser { font-size: 12px; gap: 8px; padding: 11px 10px; }
+  body[data-screen="entry"] .v-text b { font-size: 13px; }
+}
+
+/* 桌面端：版心稍放宽 */
+@media (min-width: 640px) {
+  body[data-screen="entry"] .wrap { max-width: 600px; padding-top: 22px; }
+  body[data-screen="entry"] h1 { font-size: 36px; }
+  body[data-screen="entry"] .lead { font-size: 15px; }
+  body[data-screen="entry"] .facts li { font-size: 12.5px; min-height: 46px; }
+}
